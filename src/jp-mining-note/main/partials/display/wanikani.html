@@ -1,0 +1,262 @@
+{%- from "macros/global.html" import T with context -%}
+
+<div id="wk-data-source" data-word="{{ T('Word') }}" style="display: none"></div>
+
+<div id="wk-container" class="wanikani-module" style="display: none">
+    <details class="glossary-details">
+        <summary>WaniKani Info</summary>
+        <blockquote class="glossary-blockquote">
+            <!-- We will inject the Grid here -->
+            <div class="glossary-text" id="wk-content">
+                <div class="wk-loading">Loading data...</div>
+            </div>
+        </blockquote>
+    </details>
+</div>
+
+<script>
+    (async function () {
+        'use strict';
+
+        const CONFIG = {
+            dbFile: '_kanji_data.json',
+            strokePrefix: '_kanji_stroke_',
+            radPrefix: '_wk_rad_',
+            colors: {
+                pink: 'is-wk',
+                blue: 'is-rad',
+                green: 'is-kun',
+                yellow: 'is-on',
+                jlpt: 'is-jlpt',
+            },
+        };
+
+        const els = {
+            source: document.querySelector('#wk-data-source'),
+            container: document.querySelector('#wk-container'),
+            display: document.querySelector('#wk-content'),
+        };
+
+        if (!els.source || !els.container) return;
+
+        try {
+            const rawWord = els.source.getAttribute('data-word') || '';
+            const kanjiFound = rawWord.replace(
+                /([ぁ-ゟ]+|[゠-ヿ]+|[!-~]+|[々〆〤「」]+|[！-￮]+|[\s*])/g,
+                ''
+            );
+
+            if (!kanjiFound || kanjiFound.length === 0) return;
+
+            // Make Unique (in case word is "人々" we usually only want to show "人" once,
+            // remove "new Set" if you want duplicates shown)
+            const uniqueChars = [...new Set(kanjiFound.split(''))];
+
+            els.container.style.display = 'block';
+
+            // Initialize the Grid
+            els.display.innerHTML = '<div class="wk-main-grid"></div>';
+            const gridEl = els.display.querySelector('.wk-main-grid');
+
+            // Load all chars
+            await loadAllKanji(uniqueChars, gridEl);
+        } catch (err) {
+            console.error(err);
+            els.display.innerHTML = 'Error loading data.';
+        }
+
+        async function loadAllKanji(chars, gridContainer) {
+            const db = await getDatabase();
+            if (!db) return;
+
+            for (const char of chars) {
+                const card = document.createElement('div');
+                card.className = 'wk-kanji-card';
+
+                const id = db.index[char];
+
+                if (id) {
+                    const entry = db.items[id];
+                    card.innerHTML = buildHTML(char, entry, db.items);
+                    gridContainer.appendChild(card);
+
+                    // STroke container for this card then async stroke render so we do not have to wait :)
+                    const strokeContainer = card.querySelector('.wk-stroke-grid');
+                    renderStrokes(char, strokeContainer);
+                } else {
+                    card.innerHTML = renderFallback(char);
+                    gridContainer.appendChild(card);
+                }
+            }
+        }
+
+        // Modified to accept the specific container Element instead of searching by ID
+        async function renderStrokes(char, container) {
+            if (!container) return;
+
+            try {
+                let hex = char.codePointAt(0).toString(16).toLowerCase();
+                hex = hex.padStart(5, '0');
+
+                const fileName = `${CONFIG.strokePrefix}${hex}.svg`;
+
+                const res = await fetch(fileName);
+                if (!res.ok) throw new Error('SVG not found');
+                const svgText = await res.text();
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(svgText, 'image/svg+xml');
+                const paths = doc.querySelectorAll('path');
+                const totalStrokes = paths.length;
+
+                let gridHtml = '';
+
+                for (let step = 0; step < totalStrokes; step++) {
+                    const svgClone = doc.querySelector('svg').cloneNode(true);
+                    const clonePaths = svgClone.querySelectorAll('path');
+
+                    clonePaths.forEach((path, index) => {
+                        path.removeAttribute('style');
+                        path.removeAttribute('class');
+                        path.removeAttribute('fill');
+                        path.removeAttribute('stroke');
+
+                        if (index < step) {
+                            path.classList.add('wk-s-existing');
+                        } else if (index === step) {
+                            path.classList.add('wk-s-current');
+                        } else {
+                            path.classList.add('wk-s-hidden');
+                        }
+                    });
+
+                    const texts = svgClone.querySelectorAll('text');
+                    texts.forEach((t) => (t.style.display = 'none'));
+
+                    gridHtml += `<div class="wk-stroke-step">${svgClone.outerHTML}</div>`;
+                }
+
+                container.innerHTML = gridHtml;
+            } catch (e) {
+                console.warn(`Stroke order load failed for ${char}:`, e);
+                container.innerHTML =
+                    '<span style="font-size:0.8em; color:#999;">Diagram not available</span>';
+            }
+        }
+
+        async function getDatabase() {
+            if (window.WK_DB && window.WK_DB.index) return window.WK_DB;
+            try {
+                const res = await fetch(CONFIG.dbFile);
+                if (!res.ok) throw new Error();
+                const json = await res.json();
+                window.WK_DB = json;
+                return json;
+            } catch (e) {
+                els.display.innerHTML = 'JSON file not found.';
+                return null;
+            }
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function buildHTML(char, d, allItems) {
+            // --- RADICALS LOGIC ---
+            let radicalsHtml = '';
+            if (d.radicals && d.radicals.length > 0) {
+                radicalsHtml = `<div class="wk-label ">Radicals</div><div class="wk-radicals">`;
+                let radChips = [];
+                d.radicals.forEach((rId) => {
+                    const r = allItems[rId];
+                    if (r) {
+                        const svgPath = `${CONFIG.radPrefix}${rId}.svg`;
+                        let content = `<div class="wk-radical"><img src="${svgPath}" style="filter:invert(1); height:1em; vertical-align:text-bottom;"></div>`;
+                        const mean =
+                            r.meanings && r.meanings.length > 0 ? r.meanings[0] : 'Radical';
+                        radChips.push(
+                            `<span class="wk-rad-chip">${content} <span class="wk-rad-tooltip">${escapeHTML(
+                                mean
+                            )}</span></span>`
+                        );
+                    }
+                });
+                radicalsHtml += radChips.join('');
+                radicalsHtml += `</div>`;
+            }
+
+            // --- READINGS LOGIC ---
+            const onList = d.on ? [...d.on] : [];
+            const kunList = d.kun ? [...d.kun] : [];
+
+            if (d['primary-reading']) {
+                d['primary-reading'].forEach((pr) => {
+                    const styledHtml = `<span class="wk-primary-val">${pr.val}</span>`;
+                    if (pr.type === 'onyomi') onList.unshift(styledHtml);
+                    else if (pr.type === 'kunyomi') kunList.unshift(styledHtml);
+                });
+            }
+
+            const onyomiStr = onList.length ? onList.join(', ') : '-';
+            const kunyomiStr = kunList.length ? kunList.join(', ') : '-';
+            const meanings = d.meanings.join(', ');
+            const level = d.level ? 'WK ' + d.level : '';
+
+            return `
+            <div class="wk-header">
+                <div class="wk-header-left">
+                    <span class="wk-link wk-tag">${char}</span>
+                    <span class="wk-meaning">${meanings}</span>
+                </div>
+                <div class="wk-header-right">
+                    ${level ? `<span class="wk-level ${CONFIG.colors.pink}">${level}</span>` : ''}
+                </div>
+            </div>
+
+            <div class="wk-body">
+                <div class="wk-readings">
+                    <div class="wk-reading-box">
+                        <span class="wk-label">On</span>
+                        <span class="wk-value ${CONFIG.colors.yellow}">${onyomiStr}</span>
+                    </div>
+                    <div class="wk-reading-box">
+                        <span class="wk-label">Kun</span>
+                        <span class="wk-value ${CONFIG.colors.green}">${kunyomiStr}</span>
+                    </div>
+                </div>
+
+                <div class="wk-strokes">
+                    <span class="wk-label">Stroke Order</span>
+                    <div class="wk-stroke-grid"></div>
+                </div>
+
+                ${radicalsHtml}
+
+                ${
+                    d.meaning_mnemonic
+                        ? `
+                <div class="wk-mnemonic">
+                    <div class="wk-label">Mnemonic</div>
+                    <div class="wk-mnemonic-text">${d.meaning_mnemonic}</div>
+                </div>`
+                        : ''
+                }
+            </div>`;
+        }
+
+        function renderFallback(char) {
+            return `
+                <div style="padding:10px; text-align:center">
+                    <strong>${char}</strong> not in database.<br>
+                    <a href="https://jisho.org/search/${char}%20%23kanji" style="font-weight:bold">Check Jisho</a>
+                </div>`;
+        }
+    })();
+</script>

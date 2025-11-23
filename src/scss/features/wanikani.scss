@@ -1,0 +1,240 @@
+/* WaniKani Module Styles */
+:root {
+    --wk-color: #f100a1;
+    --jlpt-color: #4caf50;
+    --radical-color: #00a1f1;
+    --on-color: #ffca00;
+    --kun-color: #00ff99;
+}
+
+#wk-container {
+    margin-top: 10px;
+
+    .glossary-blockquote {
+        border-left-color: var(--wk-color);
+    }
+
+    .wk-main-grid {
+        display: grid;
+        gap: 15px;
+
+        grid-template-columns: 1fr;
+
+        /* Desktop: 2 columns */
+        @media (min-width: 768px) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .wk-kanji-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--text-color--4);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+
+        .wk-tag {
+            background-color: var(--wk-color);
+            padding: 4px;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Header */
+        .wk-header {
+            border-bottom: 1px solid var(--text-color--4);
+            padding-bottom: 5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+
+            .wk-header-left {
+                display: flex;
+                gap: 10px;
+                align-items: baseline;
+                .wk-link {
+                    color: white;
+                    padding: 8px;
+                    font-size: 1.3em;
+                    text-decoration: none;
+                    line-height: 1;
+                }
+                .wk-meaning {
+                    font-size: 1.5em;
+                    text-align: center;
+                }
+            }
+
+            .wk-header-right {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 5px;
+                .wk-level {
+                    font-size: 0.7em;
+                    padding: 1px 6px;
+                    border-radius: 4px;
+                    color: white;
+
+                    &.is-wk {
+                        background-color: var(--wk-color);
+                    }
+                    &.is-jlpt {
+                        background-color: var(--jlpt-color);
+                    }
+                }
+            }
+        }
+
+        .wk-label {
+            font-size: 0.75em;
+            text-transform: uppercase;
+            color: var(--text-color--3);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* Readings */
+        .wk-readings {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 10px;
+
+            .wk-label {
+                font-size: 0.75em;
+                text-transform: uppercase;
+                color: var(--text-color--3);
+                display: block;
+                margin-bottom: 2px;
+            }
+
+            .wk-value {
+                font-weight: bold;
+                &.is-on {
+                    color: var(--on-color);
+                }
+                &.is-kun {
+                    color: var(--kun-color);
+                }
+            }
+            .wk-primary-val {
+                border-bottom: 3px solid currentColor;
+                padding-bottom: 1px;
+                display: inline-block;
+                font-size: 1.1em;
+                font-weight: bold;
+            }
+        }
+
+        /* Radicals */
+        .wk-radicals {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+
+            .wk-radical {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                background-color: var(--radical-color);
+                padding: 6px;
+                border-radius: 8px;
+            }
+
+            .wk-rad-chip {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                text-align: center;
+            }
+            .wk-rad-chip + .wk-rad-chip::before {
+                content: '+';
+                margin: 0 5px;
+                color: var(--text-color--3);
+            }
+        }
+
+        /* Mnemonic */
+        .wk-mnemonic-text {
+            line-height: 1.5;
+            font-size: 0.95em;
+            font-weight: lighter;
+
+            radial,
+            kanji {
+                font-weight: bold;
+            }
+            radical {
+                color: var(--radical-color);
+            }
+            kanji {
+                color: var(--wk-color);
+            }
+        }
+
+        /* Stroke Container */
+        .wk-stroke-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+
+            gap: 5px;
+            padding: 0 15px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .wk-stroke-step {
+            width: 55px;
+            height: 55px;
+
+            border: 1px solid #ccc;
+            border-radius: 4px;
+
+            position: relative;
+            background-color: #fff;
+            flex-shrink: 0;
+
+            background-image: linear-gradient(
+                    to right,
+                    transparent 48%,
+                    #eee 48%,
+                    #eee 52%,
+                    transparent 52%
+                ),
+                linear-gradient(to bottom, transparent 48%, #eee 48%, #eee 52%, transparent 52%);
+        }
+
+        .wk-stroke-step svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    }
+
+    /* Stroke color should implement color globally on top prolly */
+    .wk-s-existing {
+        stroke: #cdcdcd;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+    }
+    .wk-s-current {
+        stroke: #ff0000;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+    }
+    .wk-s-hidden {
+        display: none;
+    }
+}
