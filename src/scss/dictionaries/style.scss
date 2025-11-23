@@ -2,139 +2,402 @@
  * customization for specific dictionaries
  */
 
-@use "../base/common" as common;
+@use '../base/common' as common;
 
 @mixin jmdict_compact {
+    li[data-details='JMdict (English)'] .dict-group__glossary,
+    li[data-details='JMdict'] .dict-group__glossary,
+    li[data-details='JMdict Extra'] .dict-group__glossary {
+        > ul,
+        ul[data-sc-content='glossary'] {
+            display: inline;
+            padding-left: 0em;
 
-  li[data-details="JMdict (English)"] .dict-group__glossary,
-  li[data-details="JMdict"] .dict-group__glossary,
-  li[data-details="JMdict Extra"] .dict-group__glossary {
+            > li {
+                display: inline;
+                padding-right: 0em;
+                margin-right: 0em;
+            }
 
-    > ul, ul[data-sc-content="glossary"] {
-      display: inline;
-      padding-left: 0em;
+            > li::after {
+                content: ' | ';
+                white-space: pre-wrap;
+            }
 
-      > li {
-        display: inline;
-        padding-right: 0em;
-        margin-right: 0em;
-      }
-
-      > li::after {
-        content: " | ";
-        white-space: pre-wrap;
-      }
-      > li:last-of-type:after {
-        display: none;
-      }
+            > li:last-of-type:after {
+                display: none;
+            }
+        }
     }
 
-  }
+    //.dict-group__glossary ul[data-sc-content="glossary"] {
+    //  display: inline;
+    //  padding-left: 0em;
 
-  //.dict-group__glossary ul[data-sc-content="glossary"] {
-  //  display: inline;
-  //  padding-left: 0em;
-
-  //  li {
-  //    display: inline;
-  //    padding-right: 0em;
-  //    margin-right: 0em;
-  //  }
-  //  li::after {
-  //    content: " | ";
-  //    white-space: pre-wrap;
-  //    //color: var(--text-color--3);
-  //  }
-  //  li:last-of-type:after {
-  //    display: none;
-  //  }
-  //}
-
-
-
+    //  li {
+    //    display: inline;
+    //    padding-right: 0em;
+    //    margin-right: 0em;
+    //  }
+    //  li::after {
+    //    content: " | ";
+    //    white-space: pre-wrap;
+    //    //color: var(--text-color--3);
+    //  }
+    //  li:last-of-type:after {
+    //    display: none;
+    //  }
+    //}
 }
 
+@mixin jitindex_stripped {
+    [data-details*='Jitendex'] span[title] {
+        cursor: help;
+    }
+
+    [data-details*='Jitendex'] ul[data-sc-content='sense-groups'] {
+        list-style-type: '＊';
+    }
+
+    [data-details*='Jitendex'] li[data-sc-content='sense-group'],
+    [data-details*='Jitendex'] li[data-sc-content='forms'] {
+        padding-left: 0.25em;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='sense-group'],
+    [data-details*='Jitendex'] li[data-sc-content='sense-group']:first-child {
+        margin-top: 0.1em;
+    }
+
+    [data-details*='Jitendex']
+        li[data-sc-content='sense-group']
+        + li[data-sc-content='sense-group'],
+    [data-details*='Jitendex'] div[data-sc-content='forms'],
+    [data-details*='Jitendex'] li[data-sc-content='forms'] {
+        margin-top: 0.5em;
+    }
+
+    [data-details*='Jitendex'] li[data-sc-content='sense'] {
+        padding-left: 0.25em;
+    }
+
+    /* Header */
+    /* --- 1. HEADER TAGS (Make Priority/Name BLUE) --- */
+    [data-details*='Jitendex'] li[data-sc-content='sense'] ul[data-sc-content='glossary'] {
+        list-style-type: none;
+        padding-left: 0.25em;
+    }
+
+    /* 2. TAGS AND COLORS */
+    [data-details*='Jitendex'] span[data-sc-class='tag'] {
+        border-radius: 0.3em;
+        font-size: 0.8em;
+        font-weight: bold;
+        margin-right: 0.5em;
+        padding: 0.2em 0.3em;
+        vertical-align: text-bottom;
+        word-break: keep-all;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-content='part-of-speech-info'] {
+        background-color: #565656;
+        color: white;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-content='misc-info'] {
+        background-color: brown;
+        color: white;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-content='field-info'] {
+        background-color: purple;
+        color: white;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-content='dialect-info'] {
+        background-color: green;
+        color: white;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-content='lang-source-wasei'] {
+        background-color: orange;
+        color: black;
+        margin-left: 0.5em;
+        margin-right: 0;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-content='forms-label'] {
+        background-color: #565656;
+        color: white;
+    }
+
+    [data-details*='Jitendex'] ul[data-sc-content='glossary'] {
+        list-style-type: disc;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-class='extra-box'] {
+        border-radius: 0.4rem;
+        border-style: none none none solid;
+        border-width: 3px;
+        margin-bottom: 0.5rem;
+        margin-top: 0.5rem;
+        padding: 0.5rem;
+        width: fit-content;
+    }
+
+    /* 3. BORDERS AND BACKGROUNDS (Replaced color-mix with rgba for safety) */
+    [data-details*='Jitendex'] div[data-sc-content='info-gloss'] {
+        border-color: green;
+        background-color: rgba(0, 128, 0, 0.05);
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='sense-note'] {
+        border-color: goldenrod;
+        background-color: rgba(218, 165, 32, 0.05);
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='lang-source'] {
+        border-color: purple;
+        background-color: rgba(128, 0, 128, 0.05);
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='xref'] {
+        border-color: #1a73e8;
+        background-color: rgba(26, 115, 232, 0.05);
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='xref'] span[data-sc-content='reference-label'] {
+        color: #1a73e8;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='antonym'] {
+        border-color: brown;
+        background-color: rgba(165, 42, 42, 0.05);
+    }
+
+    [data-details*='Jitendex']
+        div[data-sc-content='antonym']
+        span[data-sc-content='reference-label'] {
+        color: brown;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='example-sentence'] {
+        border-color: #333;
+        background-color: rgba(51, 51, 51, 0.05);
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='example-sentence-a'] {
+        font-size: 1.3em;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='example-sentence-b'] {
+        font-size: 0.8em;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-content='example-keyword'] {
+        color: var(--highlight-bold-color, #d65d0e) !important;
+        font-weight: bold;
+    }
+
+    /* 5. FORMS TABLE (The Box at the bottom) */
+    [data-details*='Jitendex'] div[data-sc-content='forms'] ul,
+    [data-details*='Jitendex'] li[data-sc-content='forms'] ul {
+        font-size: 1.2em;
+        list-style-type: circle;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='forms'] table,
+    [data-details*='Jitendex'] li[data-sc-content='forms'] table {
+        margin-top: 0.2em;
+        border-collapse: collapse;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='forms'] tr,
+    [data-details*='Jitendex'] li[data-sc-content='forms'] tr {
+        border-width: 1px;
+    }
+
+    [data-details*='Jitendex'] div[data-sc-content='forms'] th,
+    [data-details*='Jitendex'] li[data-sc-content='forms'] th,
+    [data-details*='Jitendex'] div[data-sc-content='forms'] td,
+    [data-details*='Jitendex'] li[data-sc-content='forms'] td {
+        border: 1px solid #555;
+        text-align: center;
+        padding: 2px;
+    }
+
+    /* 6. THE MISSING SYMBOLS */
+
+    [data-details*='Jitendex'] td[data-sc-class^='form-'] > span {
+        clip-path: circle();
+        cursor: help;
+        padding: 0 0.5em;
+    }
+
+    [data-details*='Jitendex'] span[data-sc-class='form-special'] {
+        color: crimson;
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-pri'] > span {
+        color: white;
+        background: radial-gradient(green 50%, white 100%);
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-pri'] > span::before {
+        content: '△';
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-irr'] > span {
+        color: white;
+        background: radial-gradient(crimson 50%, white 100%);
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-irr'] > span::before {
+        content: '✕';
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-out'] > span {
+        color: white;
+        background: radial-gradient(blue 50%, white 100%);
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-out'] > span::before {
+        content: '古';
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-rare'] > span {
+        color: white;
+        background: radial-gradient(purple 50%, white 100%);
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-rare'] > span::before {
+        content: '▽';
+    }
+
+    [data-details*='Jitendex'] td[data-sc-class='form-valid'] > span {
+        font-weight: bold;
+        color: var(--background-color, var(--canvas, #f8f9fa));
+        background: radial-gradient(var(--text-color, var(--fg, #333)) 50%, white 100%);
+
+        &::before {
+            content: '◇';
+        }
+    }
+
+    /* Overrides */
+    .dict-group__tag-list .dict-group__tag:not(:first-child)::before {
+        content: ' ' !important;
+    }
+
+    /* 3. Remove and then add new */
+    [data-details*='Jitendex'] .dict-group__tag--dict .dict-group__tag-inner {
+        font-size: 0 !important;
+    }
+
+    [data-details*='Jitendex'] .dict-group__tag--dict .dict-group__tag-inner::after {
+        content: 'Jitendex';
+        font-size: 0.75rem !important;
+    }
+}
 
 /* Makes JMdict italic */
-.glossary-text ol li[data-details="JMdict (English)"],
-.glossary-text ol li[data-details="JMdict"],
-.glossary-text ol li[data-details="JMdict Extra"] {
-  .dict-group__tag-list {
-    font-style: italic;
-  }
+.glossary-text ol li[data-details='JMdict (English)'],
+.glossary-text ol li[data-details='JMdict'],
+.glossary-text ol li[data-details='JMdict Extra'] {
+    .dict-group__tag-list {
+        font-style: italic;
+    }
 
-  /* removes the dictionary entry for jmdict */
-  .dict-group__tag-list .dict-group__tag--dict {
-    display: none;
-  }
+    /* removes the dictionary entry for jmdict */
+    .dict-group__tag-list .dict-group__tag--dict {
+        display: none;
+    }
 }
 
 /* Makes Nico/Pixiv italic */
-.glossary-text ol li[data-details="Nico/Pixiv"] .dict-group__tag-list {
-  font-style: italic;
+.glossary-text ol li[data-details='Nico/Pixiv'] .dict-group__tag-list {
+    font-style: italic;
 }
-
-
 
 /* Removes the extra text for the collapsed 新和英 display */
-.glossary-text ol li[data-details="新和英"] details.glossary-text__details .glossary-text__summary .dict-group__glossary--first-line {
-  display: none;
+.glossary-text
+    ol
+    li[data-details='新和英']
+    details.glossary-text__details
+    .glossary-text__summary
+    .dict-group__glossary--first-line {
+    display: none;
 }
-
-
 
 /* frequency names */
 
-.frequencies__group[data-details="Anime & Jdrama Freq:"] .frequencies__dictionary .frequencies__dictionary-inner {
-  display: none;
-}
-.frequencies__group[data-details="Anime & Jdrama Freq:"] .frequencies__dictionary:after {
-  content: "A&J";
-}
-.frequencies__group[data-details="Anime & J-drama"] .frequencies__dictionary .frequencies__dictionary-inner {
-  display: none;
-}
-.frequencies__group[data-details="Anime & J-drama"] .frequencies__dictionary:after {
-  content: "A&J";
+.frequencies__group[data-details='Anime & Jdrama Freq:']
+    .frequencies__dictionary
+    .frequencies__dictionary-inner {
+    display: none;
 }
 
-
-.frequencies__group[data-details="VN Freq"] .frequencies__dictionary .frequencies__dictionary-inner {
-  display: none;
-}
-.frequencies__group[data-details="VN Freq"] .frequencies__dictionary:after {
-  content: "VN";
+.frequencies__group[data-details='Anime & Jdrama Freq:'] .frequencies__dictionary:after {
+    content: 'A&J';
 }
 
-.frequencies__group[data-details="VN Freq Percent"] .frequencies__dictionary .frequencies__dictionary-inner {
-  display: none;
-}
-.frequencies__group[data-details="VN Freq Percent"] .frequencies__dictionary:after {
-  content: "VN%";
-}
-.frequencies__group[data-details="VN Freq Percent"] .frequencies__number .frequencies__number-inner:after {
-  content: "%";
+.frequencies__group[data-details='Anime & J-drama']
+    .frequencies__dictionary
+    .frequencies__dictionary-inner {
+    display: none;
 }
 
-.frequencies__group[data-details="Innocent Ranked"] .frequencies__dictionary .frequencies__dictionary-inner {
-  display: none;
-}
-.frequencies__group[data-details="Innocent Ranked"] .frequencies__dictionary:after {
-  content: "Inn.";
+.frequencies__group[data-details='Anime & J-drama'] .frequencies__dictionary:after {
+    content: 'A&J';
 }
 
+.frequencies__group[data-details='VN Freq']
+    .frequencies__dictionary
+    .frequencies__dictionary-inner {
+    display: none;
+}
+
+.frequencies__group[data-details='VN Freq'] .frequencies__dictionary:after {
+    content: 'VN';
+}
+
+.frequencies__group[data-details='VN Freq Percent']
+    .frequencies__dictionary
+    .frequencies__dictionary-inner {
+    display: none;
+}
+
+.frequencies__group[data-details='VN Freq Percent'] .frequencies__dictionary:after {
+    content: 'VN%';
+}
+
+.frequencies__group[data-details='VN Freq Percent']
+    .frequencies__number
+    .frequencies__number-inner:after {
+    content: '%';
+}
+
+.frequencies__group[data-details='Innocent Ranked']
+    .frequencies__dictionary
+    .frequencies__dictionary-inner {
+    display: none;
+}
+
+.frequencies__group[data-details='Innocent Ranked'] .frequencies__dictionary:after {
+    content: 'Inn.';
+}
 
 /* Custom highlights for NHK and 大辞泉 */
 
-.pa-graphs__group[data-details="NHK"] .pa-graphs__dictionary {
-  @include common.bold_highlight;
-  font-weight:  bold;
-}
-.pa-graphs__group[data-details="大辞泉"] .pa-graphs__dictionary {
-  @include common.bold_highlight;
-  font-weight:  bold;
+.pa-graphs__group[data-details='NHK'] .pa-graphs__dictionary {
+    @include common.bold_highlight;
+    font-weight: bold;
 }
 
+.pa-graphs__group[data-details='大辞泉'] .pa-graphs__dictionary {
+    @include common.bold_highlight;
+    font-weight: bold;
+}
 
 /*
  * TODO orthography dictionary
@@ -148,35 +411,73 @@
  */
 
 /* makes the symbols centered */
-li[data-details="シン・漢字遣い参考"] td, [data-sc-ortho="table"] td {
-  text-align: center;
-  line-height: 150%
+li[data-details='シン・漢字遣い参考'] td,
+[data-sc-ortho='table'] td {
+    text-align: center;
+    line-height: 150%;
 }
 
 /* this says that the external link should take up 2 icon slots instead of 1 */
-.glossary__external-links a[data-details="sakura-paris.org/dict"] {
-  width: common.maxWidthForXIcons(2);
+.glossary__external-links a[data-details='sakura-paris.org/dict'] {
+    width: common.maxWidthForXIcons(2);
 }
-
 
 /* hides the button unless on android (since the app is only for android anyways) */
-.glossary__external-links a[data-details="yomichan-textbender"],
-.glossary__external-links a[data-details="yomichan-textbender-sentence"],
-.glossary__external-links a[data-details="yomichan-textbender-definition"] {
-  display: none;
-}
-.android .glossary__external-links a[data-details="yomichan-textbender"],
-.android .glossary__external-links a[data-details="yomichan-textbender-sentence"],
-.android .glossary__external-links a[data-details="yomichan-textbender-definition"] {
-  display: inline;
+.glossary__external-links a[data-details='yomichan-textbender'],
+.glossary__external-links a[data-details='yomichan-textbender-sentence'],
+.glossary__external-links a[data-details='yomichan-textbender-definition'] {
+    display: none;
 }
 
+.android .glossary__external-links a[data-details='yomichan-textbender'],
+.android .glossary__external-links a[data-details='yomichan-textbender-sentence'],
+.android .glossary__external-links a[data-details='yomichan-textbender-definition'] {
+    display: inline;
+}
 
+/* 用例.jp */
+li[data-details*='用例.jp'] span[style*='color:red'] {
+    color: var(--highlight-bold-color) !important;
+    font-weight: bold;
+}
 
+/* 新明解国語辞典　第八版 */
+
+/* main */
+li[data-details='新明解国語辞典　第八版'] {
+    & [data-sc-name] {
+        color: red;
+    }
+
+    & [data-sc-name] > :not(a) {
+        color: var(--text-color);
+    }
+
+    & a {
+        color: inherit;
+    }
+
+    & [data-sc-name='見出仮名'] {
+        & ruby {
+            color: inherit;
+
+            & rt {
+                color: inherit;
+            }
+        }
+
+        color: var(--highlight-bold-color) !important;
+    }
+}
+
+/* 明鏡国語辞典 第三版 */
+span[data-sc-red] > span {
+    color: red;
+}
 
 /* better formatting for the new version of Yomichan JMdict dictionary (jmdict_extra) */
 
 .glossary-text {
-  @include jmdict_compact;
+    @include jmdict_compact;
+    @include jitindex_stripped;
 }
-

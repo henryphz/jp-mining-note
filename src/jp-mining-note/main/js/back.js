@@ -13,6 +13,8 @@
 {{ super() }}
 {{ js_common.run }}
 
+/// {% include "jp-mining-note/main/js/wanikani.js" %}
+
 // make sure the sentence is already 'clicked'
 /// {% call IF("IsClickCard") %}
 if ({{ utils.opt("click-card-sentence-reveal-on-back-side") }}) {

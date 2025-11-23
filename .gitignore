@@ -387,3 +387,12 @@ overrides/*
 !overrides/.gitkeep
 
 themes/parfait/
+
+# Kanji Data
+_kanji_data.json
+_kanji_stroke*
+_wk_rad*
+# temp files
+api_result.json
+test.json
+TODO.md
