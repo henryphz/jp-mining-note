@@ -5,25 +5,23 @@ from __future__ import annotations
 
 """
 
+import argparse
 import os
 import shutil
-import argparse
 from enum import Enum
-from distutils.dir_util import copy_tree
 
+import utils
+from fields import get_fields, get_fields_json, get_fields_map
 from jinja2 import (
     Environment,
     FileSystemLoader,
-    select_autoescape,
     StrictUndefined,
+    select_autoescape,
 )
+from json_handler import JsonHandler
 
 # from json_minify import json_minify
 # import json
-
-import utils
-from fields import get_fields_json, get_fields, get_fields_map
-from json_handler import JsonHandler
 
 
 FRONT_FILENAME = "front.html"
@@ -34,7 +32,9 @@ CSS_FILENAME = "style.css"
 def add_args(parser: argparse.ArgumentParser):
     group = parser.add_argument_group(title="make")
     group.add_argument("--to-release", action="store_true", default=False)
-    group.add_argument("--build-dev", action="store_true", default=False, help="build dev typescript")
+    group.add_argument(
+        "--build-dev", action="store_true", default=False, help="build dev typescript"
+    )
     group.add_argument("--dev-ignore-ts", action="store_true", default=False)
     group.add_argument("--dev-generate-consts", action="store_true", default=False)
 
@@ -340,7 +340,7 @@ class Generator:
 
         elif type == GenerateType.COPY:
             if os.path.isdir(input_file):
-                copy_tree(input_file, output_file)
+                shutil.copytree(input_file, output_file, dirs_exist_ok=True)
             else:
                 shutil.copy(input_file, output_file)
 
@@ -355,7 +355,7 @@ class Generator:
             for search_folder in reversed(self.jinja_root_folders):
                 scss_folder = os.path.join(search_folder, "scss")
                 if os.path.isdir(scss_folder):
-                    copy_tree(scss_folder, output_file)
+                    shutil.copytree(scss_folder, output_file, dirs_exist_ok=True)
 
         else:
             raise Exception(f"invalid GenerateType: {type}")
